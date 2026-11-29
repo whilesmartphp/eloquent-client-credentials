@@ -187,6 +187,7 @@ The user approves on a consent page in your own frontend, signed in the way they
 CLIENT_CREDENTIALS_AUTHORIZATION_CODE=true
 CLIENT_CREDENTIALS_OAUTH_AUDIENCE=https://api.example.com/mcp
 CLIENT_CREDENTIALS_OAUTH_CONSENT_URL=https://app.example.com/oauth/consent
+CLIENT_CREDENTIALS_OAUTH_REDIRECT_URIS=https://claude.ai/api/mcp/auth_callback,https://chatgpt.com/connector_platform_oauth_redirect
 ```
 
 ```bash
@@ -216,7 +217,7 @@ The command writes an RSA key pair to `storage/`. To keep keys out of the filesy
 
 The `api/oauth` routes use `consent_middleware`, `['api', 'auth:sanctum']` by default.
 
-Registration accepts the redirect URIs listed in `registration.redirect_uris` (Claude's and ChatGPT's callbacks by default) and loopback addresses on any port. A loopback client registered on one port may return to `127.0.0.1` or `[::1]` on another; a `localhost` redirect must match exactly. A registered client can only use the grants it registered for, so it cannot use the client credentials grant or the client middleware.
+Registration accepts the redirect URIs listed in `CLIENT_CREDENTIALS_OAUTH_REDIRECT_URIS` and loopback addresses on any port. The list is empty by default; the example above allows Claude and ChatGPT. A loopback client registered on one port may return to `127.0.0.1` or `[::1]` on another; a `localhost` redirect must match exactly. A registered client can only use the grants it registered for, so it cannot use the client credentials grant or the client middleware.
 
 Codes and refresh tokens work once, including when two requests race to use the same one. A failed attempt, such as a wrong PKCE verifier, leaves them usable.
 

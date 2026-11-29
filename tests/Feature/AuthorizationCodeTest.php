@@ -61,6 +61,10 @@ class AuthorizationCodeTest extends TestCase
                 'protected_resource_metadata' => true,
                 'private_key' => self::$keys[0],
                 'public_key' => self::$keys[1],
+                'registration' => array_merge(
+                    $app['config']->get('client-credentials.authorization_code.registration'),
+                    ['redirect_uris' => [self::CLAUDE_CALLBACK, self::CHATGPT_CALLBACK]],
+                ),
             ],
         ));
     }
@@ -121,6 +125,18 @@ class AuthorizationCodeTest extends TestCase
                 'resource' => 'https://api.example.test/mcp',
                 'authorization_servers' => ['https://api.example.test'],
             ]);
+    }
+
+    public function test_registration_accepts_only_loopback_callbacks_until_the_host_lists_others(): void
+    {
+        $shipped = require __DIR__.'/../../config/client-credentials.php';
+        config()->set('client-credentials.authorization_code.registration.redirect_uris', $shipped['authorization_code']['registration']['redirect_uris']);
+
+        $this->postJson('/oauth/register', ['redirect_uris' => [self::CLAUDE_CALLBACK]])
+            ->assertStatus(400)
+            ->assertJson(['error' => 'invalid_redirect_uri']);
+
+        $this->postJson('/oauth/register', ['redirect_uris' => ['http://127.0.0.1:33418/callback']])->assertCreated();
     }
 
     public function test_registration_accepts_known_and_loopback_callbacks_only(): void

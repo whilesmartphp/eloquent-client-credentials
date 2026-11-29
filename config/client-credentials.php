@@ -87,10 +87,7 @@ return [
         'encryption_key' => env('CLIENT_CREDENTIALS_OAUTH_ENCRYPTION_KEY'),
         'registration' => [
             'enabled' => true,
-            'redirect_uris' => [
-                'https://claude.ai/api/mcp/auth_callback',
-                'https://chatgpt.com/connector_platform_oauth_redirect',
-            ],
+            'redirect_uris' => array_values(array_filter(array_map('trim', explode(',', (string) env('CLIENT_CREDENTIALS_OAUTH_REDIRECT_URIS', ''))))),
             'loopback' => true,
             'throttle' => '10,1',
         ],
